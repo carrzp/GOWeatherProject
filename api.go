@@ -21,20 +21,22 @@ func buildURL() string {
 	return fmt.Sprintf("https://api.weatherapi.com/v1/current.json?key=%s&q=Delaware,OH", apiKey)
 }
 
-func getWeather(url string) string {
+func getWeather(url string) ([]byte, error) {
 
 	resp, err := http.Get(url)
 	if err != nil {
-		fmt.Printf("HTTP Request error: %v", err)
-		return ""
+		return nil, fmt.Errorf("http Request error: %w", err)
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		fmt.Println(err)
-		return ""
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("http request failed with status code: %d", resp.StatusCode)
 	}
 
-	return string(body)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read response body: %w", err)
+	}
+
+	return body, nil
 }

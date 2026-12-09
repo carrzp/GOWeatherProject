@@ -7,7 +7,11 @@ import (
 func main() {
 	url := buildURL()
 
-	weather := getWeather(url)
+	weather, err := getWeather(url)
+	if err != nil {
+		fmt.Printf("failed to get weather data %v", err)
+		return
+	}
 
-	fmt.Println(weather)
+	fmt.Println(string(weather))
 }
