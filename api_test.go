@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func TestGetWeatherServerError(t *testing.T) {
@@ -14,7 +15,7 @@ func TestGetWeatherServerError(t *testing.T) {
 	)
 	defer serverTest.Close()
 
-	body, err := getWeather(serverTest.URL)
+	body, err := getWeather(serverTest.URL, serverTest.Client())
 	if err == nil {
 		t.Error("expected an error for http 500, but got nil")
 	}
@@ -24,19 +25,34 @@ func TestGetWeatherServerError(t *testing.T) {
 }
 
 func TestSuccessStatusCode(t *testing.T) {
-	codeTest := httptest.NewServer(
-		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(`{"temperature":72}`))
-		}),
-	)
+	codeTest := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`{"temperature":72}`)) }))
 	defer codeTest.Close()
 
-	body, err := getWeather(codeTest.URL)
+	body, err := getWeather(codeTest.URL, codeTest.Client())
 	if err != nil {
 		t.Fatalf("got an error: %v", err)
 	}
 	expected := `{"temperature":72}`
 	if string(body) != expected {
 		t.Errorf("expected %s and got %s", expected, string(body))
+	}
+}
+
+func TestGetWeatherTimeout(t *testing.T) {
+	testclient := &http.Client{
+		Timeout: 1 * time.Second,
+	}
+	timeTest := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(2 * time.Second)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer timeTest.Close()
+
+	body, err := getWeather(timeTest.URL, testclient)
+	if err == nil {
+		t.Error("should have gotten a timeout error, received none")
+	}
+	if body != nil {
+		t.Errorf("body should be nil, received: %v", body)
 	}
 }

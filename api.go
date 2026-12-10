@@ -21,9 +21,9 @@ func buildURL() string {
 	return fmt.Sprintf("https://api.weatherapi.com/v1/current.json?key=%s&q=Delaware,OH", apiKey)
 }
 
-func getWeather(url string) ([]byte, error) {
+func getWeather(url string, client *http.Client) ([]byte, error) {
 
-	resp, err := http.Get(url)
+	resp, err := client.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("http Request error: %w", err)
 	}
