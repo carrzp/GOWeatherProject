@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -54,5 +55,13 @@ func TestGetWeatherTimeout(t *testing.T) {
 	}
 	if body != nil {
 		t.Errorf("body should be nil, received: %v", body)
+	}
+}
+
+func TestBuildURL(t *testing.T) {
+	testAPI := "test123"
+	result := buildURL(testAPI)
+	if !strings.Contains(result, "key=test123") {
+		t.Errorf("expected %s, got %s", testAPI, result)
 	}
 }

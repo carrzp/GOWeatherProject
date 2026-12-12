@@ -4,19 +4,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"strings"
 )
 
-func buildURL() string {
-
-	keyBytes, err := os.ReadFile("WEATHER_API_KEY.env")
-	if err != nil {
-		fmt.Println(err)
-		return ""
-	}
-
-	apiKey := strings.TrimSpace(string(keyBytes))
+func buildURL(apiKey string) string {
 
 	return fmt.Sprintf("https://api.weatherapi.com/v1/current.json?key=%s&q=Delaware,OH", apiKey)
 }
