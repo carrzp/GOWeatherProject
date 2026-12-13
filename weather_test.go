@@ -39,3 +39,34 @@ func TestDecodeWeather(t *testing.T) {
 		t.Errorf("expected %.1f, got %.1f", 78.0, result.Forecast.ForecastDay[0].Day.MaxTempF)
 	}
 }
+
+func TestDecodeWeatherMalformed(t *testing.T) {
+	malJSON := "{\"current\": {\"temp_f\": 72.5"
+
+	result, err := decodeWeather([]byte(malJSON))
+	if err == nil {
+		t.Errorf("expected an error, got none")
+	}
+	if result.Current.TempF != 0 {
+		t.Errorf("expected %.1f: got %v", 0.0, result.Current.TempF)
+	}
+	if len(result.Forecast.ForecastDay) != 0 {
+		t.Errorf("expected %d, got %d", 0, len(result.Forecast.ForecastDay))
+	}
+}
+
+func TestDecodeWeatherMissingForecast(t *testing.T) {
+	incomJSON := []byte(`{
+        "current": {
+            "temp_f": 72.5
+        },
+        "forecast": {
+            "forecastday": []
+        }
+    }`)
+	_, err := decodeWeather(incomJSON)
+	if err == nil {
+		t.Fatal("expected error for missing forecast data, got nil")
+	}
+
+}

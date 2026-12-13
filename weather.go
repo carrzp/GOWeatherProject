@@ -37,6 +37,8 @@ func decodeWeather(jsonData []byte) (WeatherData, error) {
 	if err != nil {
 		return WeatherData{}, fmt.Errorf("failed to unmarshal json: %w", err)
 	}
+	if len(weather.Forecast.ForecastDay) == 0 {
+		return WeatherData{}, fmt.Errorf("weather response contains no forecast days")
+	}
 	return weather, nil
-
 }
