@@ -1,5 +1,10 @@
 package main
 
+import (
+	"encoding/json"
+	"fmt"
+)
+
 type DayWeather struct {
 	MaxTempF      float64 `json:"maxtemp_f"`
 	MinTempF      float64 `json:"mintemp_f"`
@@ -24,4 +29,14 @@ type CurrentWeather struct {
 type WeatherData struct {
 	Current  CurrentWeather `json:"current"`
 	Forecast Forecast       `json:"forecast"`
+}
+
+func decodeWeather(jsonData []byte) (WeatherData, error) {
+	var weather WeatherData
+	err := json.Unmarshal(jsonData, &weather)
+	if err != nil {
+		return WeatherData{}, fmt.Errorf("failed to unmarshal json: %w", err)
+	}
+	return weather, nil
+
 }
