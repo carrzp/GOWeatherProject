@@ -18,7 +18,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	url := buildURL(newAPIKey)
+	url := buildURL(newAPIKey, "Delaware, OH")
 
 	weather, err := getWeather(url, client)
 	if err != nil {

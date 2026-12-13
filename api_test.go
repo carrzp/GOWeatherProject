@@ -59,9 +59,23 @@ func TestGetWeatherTimeout(t *testing.T) {
 }
 
 func TestBuildURL(t *testing.T) {
+	city := "New York, NY"
 	testAPI := "test123"
-	result := buildURL(testAPI)
+	result := buildURL(testAPI, city)
 	if !strings.Contains(result, "key=test123") {
 		t.Errorf("expected %s, got %s", testAPI, result)
 	}
+	expectedparam := "/v1/forecast.json"
+	if !strings.Contains(result, expectedparam) {
+		t.Errorf("expected %s, got %s", expectedparam, result)
+	}
+	expectedq := "q=New+York%2C+NY"
+	if !strings.Contains(result, expectedq) {
+		t.Errorf("expected %s, got %s", expectedq, result)
+	}
+	expecteddays := "days=1"
+	if !strings.Contains(result, expecteddays) {
+		t.Errorf("expected %s, got %s", expecteddays, result)
+	}
+
 }
