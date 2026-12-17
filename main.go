@@ -9,6 +9,8 @@ import (
 
 func main() {
 
+	showWelcome()
+
 	client := &http.Client{
 		Timeout: 10 * time.Second,
 	}
@@ -31,5 +33,5 @@ func main() {
 		fmt.Printf("failed to decode weather data: %v\n", err)
 		return
 	}
-	fmt.Printf("Current temperature: %.1f\u00B0F\n", *weatherData.Current.TempF)
+	fmt.Printf("Current conditions are: %s\n", weatherData.Current.Condition.Text)
 }
