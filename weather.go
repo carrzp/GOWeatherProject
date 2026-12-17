@@ -6,9 +6,9 @@ import (
 )
 
 type DayWeather struct {
-	MaxTempF      float64 `json:"maxtemp_f"`
-	MinTempF      float64 `json:"mintemp_f"`
-	RainChanceDay int     `json:"daily_chance_of_rain"`
+	MaxTempF      *float64 `json:"maxtemp_f"`
+	MinTempF      *float64 `json:"mintemp_f"`
+	RainChanceDay *int     `json:"daily_chance_of_rain"`
 }
 
 type ForecastDay struct {
@@ -20,7 +20,7 @@ type Forecast struct {
 }
 
 type CurrentWeather struct {
-	TempF     float64 `json:"temp_f"`
+	TempF     *float64 `json:"temp_f"`
 	Condition struct {
 		Text string `json:"text"`
 	} `json:"condition"`
@@ -40,5 +40,14 @@ func decodeWeather(jsonData []byte) (WeatherData, error) {
 	if len(weather.Forecast.ForecastDay) == 0 {
 		return WeatherData{}, fmt.Errorf("weather response contains no forecast days")
 	}
+	dayForecast := weather.Forecast.ForecastDay[0].Day
+	if dayForecast.MaxTempF == nil || dayForecast.MinTempF == nil || dayForecast.RainChanceDay == nil {
+		return WeatherData{}, fmt.Errorf("weather response contains missing daily measurements")
+	}
+	dayCurrent := weather.Current
+	if dayCurrent.TempF == nil || dayCurrent.Condition.Text == "" {
+		return WeatherData{}, fmt.Errorf("current weather TempF or Condition is nil")
+	}
+
 	return weather, nil
 }
