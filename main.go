@@ -26,5 +26,10 @@ func main() {
 		return
 	}
 
-	fmt.Println(string(weather))
+	weatherData, err := decodeWeather(weather)
+	if err != nil {
+		fmt.Printf("failed to decode weather data: %v\n", err)
+		return
+	}
+	fmt.Printf("Current temperature: %.1f\u00B0F\n", *weatherData.Current.TempF)
 }
