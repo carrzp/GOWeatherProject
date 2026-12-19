@@ -74,7 +74,7 @@ func runApp(state *AppState, apiKey string, client *http.Client, cities []string
 			fmt.Printf("Weather data for %s refreshed successfully.\n\n", state.City)
 		}
 		if result == 4 {
-			fmt.Println("Thanks for using GOWeather, goodbye!\n")
+			fmt.Println("Thanks for using GOWeather, goodbye!")
 			return
 		}	
 	}
