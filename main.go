@@ -19,9 +19,9 @@ func main() {
 }
 
 	showWelcome()
-	result, err := showMenu("Select a city", cities, os.Stdin)
+	result, err := showMenu("Select a city\n", cities, os.Stdin)
 	if err != nil {
-		fmt.Printf("unexpected error with menu display: %v", err)
+		fmt.Printf("unexpected error with menu display: %v\n", err)
 		os.Exit(1)
 	}
 	selectedCity := cities[result - 1]
@@ -31,21 +31,13 @@ func main() {
 	}
 	newAPIKey, err := loadAPIKey(".env")
 	if err != nil {
-		fmt.Printf("failed to load APIKey: %v", err)
+		fmt.Printf("failed to load APIKey: %v\n", err)
 		os.Exit(1)
 	}
 
-	url := buildURL(newAPIKey, selectedCity)
-
-	weather, err := getWeather(url, client)
+	weatherData, err := fetchWeather(newAPIKey, selectedCity, client)
 	if err != nil {
-		fmt.Printf("failed to get weather data %v", err)
-		return
-	}
-
-	weatherData, err := decodeWeather(weather)
-	if err != nil {
-		fmt.Printf("failed to decode weather data: %v\n", err)
+		fmt.Printf("failed to get weather data: %v\n", err)
 		return
 	}
 
@@ -55,22 +47,16 @@ func main() {
 		LastUpdated: time.Now(),
 	}
 
-	weatherOptions := []string{
-		"Current Temperature",
-		"Today's High",
-		"Today's Low",
-		"Chance of Rain",
-		"Current Conditions",
-		"Complete Weather Report",
-	}
+	weatherOptions := getWeatherOptions()
+	
 
-	weatherInformationSelection, err := showMenu("Select Weather Information", weatherOptions, os.Stdin)
+	weatherInformationSelection, err := showMenu("Select Weather Information\n", weatherOptions, os.Stdin)
 	if err != nil {
-		fmt.Printf("unexpected error with menu display: %v", err)
+		fmt.Printf("unexpected error with menu display: %v\n", err)
 		os.Exit(1)
 	}
 
-	displayWeather(weatherInformationSelection, selectedCity, weatherData)
+	displayWeather(weatherInformationSelection, &state)
 
-	runApp(&state, newAPIKey, client)
+	runApp(&state, newAPIKey, client, cities)
 }

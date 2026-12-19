@@ -35,18 +35,18 @@ func decodeWeather(jsonData []byte) (WeatherData, error) {
 	var weather WeatherData
 	err := json.Unmarshal(jsonData, &weather)
 	if err != nil {
-		return WeatherData{}, fmt.Errorf("failed to unmarshal json: %w", err)
+		return WeatherData{}, fmt.Errorf("failed to unmarshal json: %w\n", err)
 	}
 	if len(weather.Forecast.ForecastDay) == 0 {
-		return WeatherData{}, fmt.Errorf("weather response contains no forecast days")
+		return WeatherData{}, fmt.Errorf("weather response contains no forecast days\n")
 	}
 	dayForecast := weather.Forecast.ForecastDay[0].Day
 	if dayForecast.MaxTempF == nil || dayForecast.MinTempF == nil || dayForecast.RainChanceDay == nil {
-		return WeatherData{}, fmt.Errorf("weather response contains missing daily measurements")
+		return WeatherData{}, fmt.Errorf("weather response contains missing daily measurements\n")
 	}
 	dayCurrent := weather.Current
 	if dayCurrent.TempF == nil || dayCurrent.Condition.Text == "" {
-		return WeatherData{}, fmt.Errorf("current weather TempF or Condition is nil")
+		return WeatherData{}, fmt.Errorf("current weather TempF or Condition is nil\n")
 	}
 
 	return weather, nil
